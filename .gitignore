@@ -1,0 +1,15 @@
+SynDev.TLang.VirtualMachine/bin/Debug/net10.0
+SynDev.TLang.VirtualMachine/obj
+SynDev.Tlang.AST/bin/Debug/net10.0
+SynDev.Tlang.Analyzer/obj
+SynDev.Tlang.Lexer/bin/Debug/net10.0
+SynDev.Tlang.Lexer/obj
+SynDev.Endstack.AST/bin/Debug/net10.0
+SynDev.Endstack.AST/obj
+SynDev.Endstack.Analyzer/obj
+SynDev.Endstack.Lexer/bin/Debug/net10.0
+SynDev.Endstack.Lexer/obj
+/obj
+/bin
+SynDev.Endstack.VirtualMachine/bin/Debug/net10.0
+SynDev.Endstack.VirtualMachine/obj

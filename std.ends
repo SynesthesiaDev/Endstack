@@ -1,0 +1,6 @@
+[Std::PrintLn(String) -> Void]
+ReadIn 1
+Push "\n"
+StrJoin
+Print
+Return

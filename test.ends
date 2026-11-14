@@ -1,0 +1,10 @@
+﻿import "std.ends"
+
+[Main -> Int]
+Push "test"
+WriteArgs 1
+Call *Std::PrintLn
+
+Push 67
+WriteOut 1
+Return
