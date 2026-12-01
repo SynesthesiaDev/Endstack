@@ -50,5 +50,25 @@ public sealed class StringInstructions
         }
     }
 
+    public class ToStr : IInstruction
+    {
+        public string Name { get; } = "ToStr";
 
+        public void Execute(InstructionCall call, FunctionContext context)
+        {
+            var item = context.Stack.Pop();
+            context.Stack.Push(item.ToString()!);
+        }
+    }
+
+    public class CharToInt : IInstruction
+    {
+        public string Name { get; } = "CharToInt";
+
+        public void Execute(InstructionCall call, FunctionContext context)
+        {
+            var character = context.Stack.PopTypedOrThrow<char>();
+            context.Stack.Push((int)character);
+        }
+    }
 }

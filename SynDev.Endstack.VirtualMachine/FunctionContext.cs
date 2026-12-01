@@ -8,10 +8,7 @@ namespace SynDev.Endstack.VirtualMachine;
 public class FunctionContext
 {
     public readonly Stack<object> Stack = new Stack<object>();
-    public readonly Buffer InBuffer = new Buffer();
-    public readonly Buffer ArgsBuffer = new Buffer();
-    public readonly Buffer OutBuffer = new Buffer();
-    public object[]? Frame = null;
+    public Dictionary<string, object> Variables = new Dictionary<string, object>();
 
     public IInstructionCall? Current;
 

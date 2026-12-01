@@ -11,10 +11,11 @@ public class LoadInstruction : IInstruction
 
     public void Execute(InstructionCall call, FunctionContext context)
     {
-        var index = call.GetParamTypedOrThrow<long>();
+        var param = call.GetParamOrThrow();
+        if (param.ParamType != TypeDef.VARIABLE)
+            throw new InvalidOperationException($"Expected call parameter to be variable name but it was {param.Param.GetType().Name}");
 
-        if (context.Frame == null) throw new InvalidOperationException("Frame is not allocated. Use 'FrameAlloc n' to allocate it (per function)");
-        var item = context.Frame[index];
+        var item = context.Variables[(string)param.Param];
 
         context.Stack.Push(item);
     }

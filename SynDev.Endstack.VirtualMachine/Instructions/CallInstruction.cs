@@ -18,16 +18,23 @@ public class CallInstruction : IInstruction
 
         if (func == null)
         {
-            if(functionName!.StartsWith("Std::"))
+            if (functionName!.StartsWith("Std::"))
                 throw new RuntimeException($"Function with name {functionName} was not found!", "Did you 'import \"std.ends\"'?");
             else
                 throw new RuntimeException($"Function with name {functionName} was not found!");
-
         }
 
-        var ranContext = context.Runtime.RunFunction(func, context);
+        if (context.Stack.Count < func.Arguments.Length)
+        {
+            var p = context.Stack.Count == 1 ? "item" : "items";
+            throw new RuntimeException($"Function {func.Name} expected {func.Arguments.Length} arguments but stack has only {context.Stack.Count} {p}");
+        }
 
-        context.ArgsBuffer.Clear();
-        context.ArgsBuffer.AddAll(ranContext.OutBuffer.All());
+        //TODO multiple return types
+        var ranContext = context.Runtime.RunFunction(func, context);
+        if (ranContext.Function.ReturnType != TypeDef.VOID)
+        {
+            context.Stack.Push(ranContext.Stack.PopTypeChecked(ranContext.Function.ReturnType.Type));
+        }
     }
 }

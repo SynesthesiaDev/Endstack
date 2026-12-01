@@ -12,9 +12,12 @@ public class StoreInstruction : IInstruction
     public void Execute(InstructionCall call, FunctionContext context)
     {
         var item = context.Stack.Pop();
-        var index = call.GetParamTypedOrThrow<long>();
+        // var index = call.GetParamTypedOrThrow<long>();
+        // call.GetParamOrThrow().ParamType
+        var param = call.GetParamOrThrow();
+        if (param.ParamType != TypeDef.VARIABLE)
+            throw new InvalidOperationException($"Expected call parameter to be variable name but it was {param.Param.GetType().Name}");
 
-        if (context.Frame == null) throw new InvalidOperationException("Frame is not allocated. Use 'FrameAlloc n' to allocate it (per function)");
-        context.Frame[index] = item;
+        context.Variables[(string)param.Param] = item;
     }
 }

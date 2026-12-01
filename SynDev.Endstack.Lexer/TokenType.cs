@@ -13,12 +13,13 @@ public enum TokenType
     Byte,   // 1b
     Null,   // null
     Void,   // null
+    Any,   // object
+    Array,   // Array
 
     Import, //for later, so you can split files
     FuncReference,
+    Variable,
     Identifier,
-
-
 
     If,
     Else,
@@ -34,6 +35,10 @@ public enum TokenType
     LeftParen,
     RightParen,
     Arrow,
+    Comma,
+
+    True,
+    False,
 
     Return,
     EOF,

@@ -87,6 +87,71 @@ public sealed class Arithmetic
         }
     }
 
+    public class MoreThan : IInstruction
+    {
+        public string Name { get; } = "MoreThan";
+
+        public void Execute(InstructionCall call, FunctionContext ctx)
+        {
+            var right = ctx.Stack.Pop();
+            var left = ctx.Stack.Pop();
+
+            if (IsFloat(left) || IsFloat(right))
+                ctx.Stack.Push(ToDouble(left) > ToDouble(right));
+            else
+                ctx.Stack.Push(ToLong(left) > ToLong(right));
+        }
+    }
+
+    public class MoreThanEquals : IInstruction
+    {
+        public string Name { get; } = "MoreThanEquals";
+
+        public void Execute(InstructionCall call, FunctionContext ctx)
+        {
+            var right = ctx.Stack.Pop();
+            var left = ctx.Stack.Pop();
+
+            if (IsFloat(left) || IsFloat(right))
+                ctx.Stack.Push(ToDouble(left) >= ToDouble(right));
+            else
+                ctx.Stack.Push(ToLong(left) >= ToLong(right));
+        }
+    }
+
+
+    public class LessThan : IInstruction
+    {
+        public string Name { get; } = "LessThan";
+
+        public void Execute(InstructionCall call, FunctionContext ctx)
+        {
+            var right = ctx.Stack.Pop();
+            var left = ctx.Stack.Pop();
+
+            if (IsFloat(left) || IsFloat(right))
+                ctx.Stack.Push(ToDouble(left) < ToDouble(right));
+            else
+                ctx.Stack.Push(ToLong(left) < ToLong(right));
+        }
+    }
+
+    public class LessThanEquals : IInstruction
+    {
+        public string Name { get; } = "LessThanEquals";
+
+        public void Execute(InstructionCall call, FunctionContext ctx)
+        {
+            var right = ctx.Stack.Pop();
+            var left = ctx.Stack.Pop();
+
+            if (IsFloat(left) || IsFloat(right))
+                ctx.Stack.Push(ToDouble(left) <= ToDouble(right));
+            else
+                ctx.Stack.Push(ToLong(left) <= ToLong(right));
+        }
+    }
+
     public static bool IsFloat(object o) => o is float or double;
 
     public static long ToLong(object o) =>

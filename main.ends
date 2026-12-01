@@ -1,0 +1,45 @@
+// Copyright (c) 2026 SynesthesiaDev <synesthesiadev@proton.me>. Licensed under the MIT Licence.
+// See the LICENCE file in the repository root for full licence text.
+
+import "std.ends"
+import "array.ends"
+
+[Main -> Int]
+Push 10
+ArrNew
+Store _arr1
+
+Push 5
+#For
+    Pop
+    Load _arr1
+    Push "o"
+    Call *Arr::Push
+#EndFor
+
+Push 5
+ArrNew
+Store _arr2
+Load _arr2
+
+Push "Array 1: "
+IoPrint
+Load _arr1
+Call *Arr::Print
+
+Push "Array 2: "
+IoPrint
+Load _arr2
+Call *Arr::Print
+
+// 
+
+Load _arr1
+Load _arr2
+Call *Arr::CopyToUnchecked
+
+Load _arr2
+Call *Arr::Print
+
+Push 0
+Return

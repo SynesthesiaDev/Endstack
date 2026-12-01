@@ -1,0 +1,85 @@
+// Copyright (c) 2026 SynesthesiaDev <synesthesiadev@proton.me>. Licensed under the MIT Licence.
+// See the LICENCE file in the repository root for full licence text.
+
+[Std::ReadLn -> String]
+Push False
+Store _break
+
+Push ""
+Store _result
+
+#While
+    Load _break
+    Not
+#Do
+    IoRead
+    Store _ch
+
+    // char equals \r
+    Push '\r'
+    Load _ch
+    Eq
+    Store _r
+    
+    // char equals \n
+    Push '\n'
+    Load _ch
+    Eq
+    Store _n
+    
+    // char is \r or \n
+    Load _r
+    Load _n
+    Or
+    #If
+        // Char is \r and next one is \n
+        IoPeek
+        Push '\n'
+        Eq
+                
+        Load _r
+        And
+        #If
+            // If its \r, consume it but don't store it
+            IoRead
+        #EndIf
+
+        Push True
+        Store _break
+    #EndIf
+    
+    Load _break
+    Not
+    #If
+        Load _result
+        Load _ch
+        StrJoin
+        Store _result
+    #EndIf
+#EndWhile
+
+Load _result
+Return
+
+[Std::PrintLn(Any) -> Void]
+ToStr
+Push "\n"
+StrJoin
+IoPrint
+Return
+
+[Std::EmptyLn -> Void]
+Push "\n"
+IoPrint
+Return
+
+[Std::IsMod(Int, Int) -> Bool]
+Store _in
+Store _test
+
+Load _test
+Load _in
+Mod
+Push 0
+Eq
+Return

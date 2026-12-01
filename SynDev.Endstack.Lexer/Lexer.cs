@@ -46,6 +46,7 @@ public class Lexer(string source, string file)
         {
             SkipWhitespaceAndComments();
             int startLine = line, startCol = col;
+            var startPos = position;
             char c = Current;
 
             if (atEnd)
@@ -57,9 +58,14 @@ public class Lexer(string source, string file)
             Token token = c switch
             {
                 _ when char.IsLetter(c) || allowed_identifier_chars.Contains(c) => ReadIdentifier(),
-                _ when char.IsDigit(c) => ReadNumber(),
+                _ when char.IsDigit(c) || c == '-' && char.IsDigit(Peek()) => ReadNumber(),
                 _ => Symbols.Read(this, startLine, startCol, file)
             };
+
+            if (startPos == position)
+            {
+                throw new CompilerException($"Failed to tokenize token '{Current}'", line, col, file);
+            }
 
             tokens.Add(token);
         }
@@ -74,9 +80,18 @@ public class Lexer(string source, string file)
         int startCol = col;
         int start = position;
         var hasDecimal = false;
+        var isNegative = false;
+
+        if (Current == '-')
+        {
+            Advance();
+        }
 
         if (Current == '0' && (Peek() == 'b' || Peek() == 'B'))
         {
+            if (isNegative)
+                throw new CompilerException("byte cannot be negative", line, col, file, "Make the value positive or make the number integer");
+
             Advance();
             Advance();
             while (Current is '0' or '1' or '_') Advance();
@@ -110,7 +125,9 @@ public class Lexer(string source, string file)
         }
         else type = hasDecimal ? TokenType.Double : TokenType.Int;
 
-        return new Token(type, source[start..position].Replace("_", ""), line, col, file);
+        var final = source[start..position].Replace("_", "");
+
+        return new Token(type, final, line, col, file);
     }
 
     protected void AdvanceUntilNonDigitOrDelimiter()
@@ -124,14 +141,25 @@ public class Lexer(string source, string file)
         int startCol = col;
         int start = position;
 
-        while (!atEnd && (isLetterOrDigitOrAllowedIdentifierSymbol(Current) || Current == '_')) Advance();
+        while (!atEnd && isLetterOrDigitOrAllowedIdentifierSymbol(Current)) Advance();
         var text = source[start..position];
         var tokenType = TokenType.Identifier;
+
+
+        var precede = source[start - 1];
+        var precededByBracket = start > 0 && precede is '[' or '*';
+        var isPrivFunctionCall = text.StartsWith("*_");
 
         if (text.StartsWith('*'))
         {
             text = text.RemovePrefix("*");
             tokenType = TokenType.FuncReference;
+        }
+
+        if (text.StartsWith('_') && !precededByBracket && !isPrivFunctionCall)
+        {
+            text = text.RemovePrefix("_");
+            tokenType = TokenType.Variable;
         }
 
         tokenType = text switch
@@ -146,10 +174,13 @@ public class Lexer(string source, string file)
             "#EndFor" => TokenType.EndFor,
             "Return" => TokenType.Return,
             "import" => TokenType.Import,
+            "True" => TokenType.True,
+            "False" => TokenType.False,
             _ => tokenType
         };
 
-        return new Token(tokenType, text, startLine, startCol, file);
+        var token = new Token(tokenType, text, startLine, startCol, file);
+        return token;
     }
 
     public Token Single(TokenType type)

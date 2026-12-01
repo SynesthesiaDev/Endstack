@@ -37,6 +37,44 @@ public sealed class EqualityInstructions
         }
     }
 
+    public class OrInstruction : IInstruction
+    {
+        public string Name { get; } = "Or";
+
+        public void Execute(InstructionCall call, FunctionContext context)
+        {
+            var b = context.Stack.PopTypedOrThrow<bool>();
+            var a = context.Stack.PopTypedOrThrow<bool>();
+
+            var or = a || b;
+            context.Stack.Push(or);
+        }
+    }
+
+    public class AndInstruction : IInstruction
+    {
+        public string Name { get; } = "And";
+
+        public void Execute(InstructionCall call, FunctionContext context)
+        {
+            var b = context.Stack.PopTypedOrThrow<bool>();
+            var a = context.Stack.PopTypedOrThrow<bool>();
+
+            context.Stack.Push(a && b);
+        }
+    }
+
+    public class NotInstruction : IInstruction
+    {
+        public string Name { get; } = "Not";
+
+        public void Execute(InstructionCall call, FunctionContext context)
+        {
+            context.Stack.Push(!context.Stack.PopTypedOrThrow<bool>());
+        }
+    }
+
+
     public static bool ValueEquals(object? a, object? b)
     {
         if (a is null || b is null) return ReferenceEquals(a, b);

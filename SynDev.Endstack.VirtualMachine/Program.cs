@@ -6,7 +6,7 @@ namespace SynDev.Endstack.VirtualMachine;
 
 internal class Program
 {
-    private const string file_path = "test.ends";
+    private const string file_path = "main.ends";
 
     private static void Main(string[] args)
     {

@@ -15,7 +15,7 @@ public class ReturnInstruction : IInstruction
 
         if (context.Function.Name == "Main")
         {
-            Environment.ExitCode = (int)context.OutBuffer.FirstTypedOrThrow<long>();
+            Environment.ExitCode = (int)context.Stack.PopTypedOrThrow<long>();
         }
     }
 }

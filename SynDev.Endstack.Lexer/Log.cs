@@ -21,6 +21,7 @@ public static class Log
         {
             AnsiConsole.MarkupLine($"[gray]  ↪ [/][Gray58]{extraInfo}[/]");
         }
+
         Console.WriteLine();
     }
 
@@ -31,15 +32,22 @@ public static class Log
 
         // string fullPath = Path.GetFullPath(filePath).Replace('\\', '/');
 
-        AnsiConsole.MarkupLine($"[red bold]Error:[/] [red]{message}[/]");
-        AnsiConsole.MarkupLine($"[grey]  ↪ [Gray58]at [/][blue underline]{functionName}:{instructionIndex}[/][/]");
+        AnsiConsole.MarkupLine($"[red bold]Error:[/] [red]{Markup.Escape(message)}[/]");
+        AnsiConsole.MarkupLine($"[grey]  ↪ [Gray58]at [/][blue underline]{Markup.Escape(functionName)}:{instructionIndex}[/][/]");
         if (howToFix != null)
         {
-            AnsiConsole.MarkupLine($"[gray]  ↪ [/][Gray58]{howToFix}[/]");
+            AnsiConsole.MarkupLine($"[gray]  ↪ [/][Gray58]{Markup.Escape(howToFix)}[/]");
         }
+
         Console.WriteLine();
     }
 
+    public static void Debugging(string stack, string variables, int instructionIndex, string currentFunction)
+    {
+        AnsiConsole.MarkupLine($"[Gray85]Debug statement at [blue underline]{currentFunction}:{instructionIndex}[/][/]");
+        AnsiConsole.MarkupLine($"[grey]  ↪ [Gray58] Stack: [/][Gray85]{Markup.Escape(stack)}[/][/]");
+        AnsiConsole.MarkupLine($"[grey]  ↪ [Gray58] Variables: [/][Gray85]{Markup.Escape(variables)}[/][/]");
+    }
 
     public static void GeneralException(string message)
     {

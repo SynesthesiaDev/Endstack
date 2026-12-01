@@ -1,0 +1,55 @@
+﻿// Copyright (c) 2026 SynesthesiaDev <synesthesiadev@proton.me>. Licensed under the MIT Licence.
+// See the LICENCE file in the repository root for full licence text.
+
+import "std.ends"
+
+// FizzBuzz Example
+[Main -> Int]
+Push 100
+
+#For
+    // Pad the i by 1 so we start at 1 instead of 0
+    Push 1
+    Add
+    Store _i
+
+    Push True
+    Store _printNumber
+
+    Load _i
+    Push 3 // Mod test number
+    Call *Std::IsMod
+    Clone // Clone the value so we can both store it and also test against in #If
+    Store _fizz 
+    #If
+        Push "Fizz"
+        IoPrint
+    #EndIf
+
+    Load _i
+    Push 5
+    Call *Std::IsMod
+    Clone
+    Store _buzz
+    #If
+        Push "Buzz"
+        IoPrint
+    #EndIf
+
+    // If neither fizz or buzz are true, we can print number 
+    Load _fizz
+    Load _buzz
+    Or
+    Not
+    #If
+        Load _i
+        IoPrint
+    #EndIf
+    
+    Push "\n"
+    IoPrint
+#EndFor
+
+// exit code
+Push 0
+Return

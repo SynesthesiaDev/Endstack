@@ -1,10 +1,57 @@
-﻿import "std.ends"
+import "std.ends"
 
 [Main -> Int]
-Push "test"
-WriteArgs 1
-Call *Std::PrintLn
+FrameAlloc 4
 
-Push 67
+Push 100
+#For
+    Store 0
+    
+    Push True        // Store if we should print number
+    Store 3
+    
+    Load 0           // Push the current number
+    Push 3           // Push the test number
+    //WriteArgs 2 
+    Call *Std::IsMod
+    ReadArgs 1
+    Store 1          // store if current number % 3 is divisible by 0 (fizz) 
+
+    Load 0
+    Push 5
+    WriteArgs 2
+    Call *Std::IsMod
+    ReadArgs 1
+    Store 2          // store if current number % 5 is divisible by 0 (buzz)
+    
+    Load 1
+    #If
+        Push False
+        Store 3      // we printed "fizz", no need to print number 
+        
+        Push "Fizz"
+        Print
+    #EndIf
+    
+    Load 2
+    #If
+        Push False
+        Store 3     // we printed "buzz", no need to print number
+        
+        Push "Buzz"
+        Print
+    #EndIf
+
+    Load 3          // do we print number?
+    #If
+        Load 0
+        Print
+    #EndIf
+    
+    Push "\n"
+    Print 
+#EndFor
+
+Push 0              // Exit with code 0
 WriteOut 1
 Return

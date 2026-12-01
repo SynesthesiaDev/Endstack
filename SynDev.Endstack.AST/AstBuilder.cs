@@ -40,21 +40,23 @@ public class AstBuilder(List<Token> tokens)
         List<FuncDefinition> functions = [];
         List<string> imports = [];
 
-        while (true)
+        while (!atEnd && Current.Type != TokenType.EOF)
         {
-            if (Current.Type == TokenType.EOF || atEnd) break;
-
-            // Function Definition
             if (Current.Type == TokenType.LeftBracket && Peek().Type == TokenType.Identifier)
             {
                 functions.Add(ReadFunction());
             }
-
-            if (Current.Type == TokenType.Import)
+            else if (Current.Type == TokenType.Import)
             {
-                var file = AdvanceAndExpect(TokenType.String).Value;
-                imports.Add(file);
+                imports.Add(AdvanceAndExpect(TokenType.String).Value);
                 Advance();
+            }
+            else
+            {
+                var found = Current.Type == TokenType.LeftBracket ? Peek() : Current;
+                throw new CompilerException(
+                    $"Expected function definition or import, got {found.Type} '{found.Value}'",
+                    found.Line, found.Col, found.File);
             }
         }
 
@@ -71,6 +73,7 @@ public class AstBuilder(List<Token> tokens)
         if (Peek().Type == TokenType.LeftParen)
             args.AddRange(ReadArgs());
 
+        // Read return type(s)
         AdvanceAndExpect(TokenType.Arrow);
         Advance();
         var returnType = TypeDef.NAME_DEFS[Current.Value];
@@ -121,7 +124,7 @@ public class AstBuilder(List<Token> tokens)
                 }
 
                 list.Add(new WhileInstructions(whileInstructions, doInstructions));
-                Advance();
+                continue;
             }
 
             if (Current.Type == TokenType.For)
@@ -129,7 +132,7 @@ public class AstBuilder(List<Token> tokens)
                 var forInstructions = ReadInstructions(c => c.Type is TokenType.EndFor);
 
                 list.Add(new ForInstructions(forInstructions));
-                Advance();
+                continue;
             }
 
             if (Current.Type == TokenType.If)
@@ -144,7 +147,7 @@ public class AstBuilder(List<Token> tokens)
                 }
 
                 list.Add(new ConditionalInstructions(thenBranch, elseInstructions));
-                Advance();
+                continue;
             }
 
             var name = ExpectCurrent(TokenType.Identifier).Value;
@@ -172,14 +175,15 @@ public class AstBuilder(List<Token> tokens)
         List<TypeDef> argTypes = [];
         while (true)
         {
+            Advance();
             if (Current.Type is TokenType.EOF or TokenType.RightParen)
             {
                 break;
             }
+            if(Current.Type is TokenType.Comma) continue;
 
-            AdvanceAndExpect(TokenType.Identifier);
+            ExpectCurrent(TokenType.Identifier);
             argTypes.Add(TypeDef.NAME_DEFS[Current.Value]);
-            AdvanceAndExpect(TokenType.RightParen);
         }
 
         return argTypes;

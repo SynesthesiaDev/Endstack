@@ -11,11 +11,21 @@ public class Buffer
 
     public object FirstOrThrow() => backing.IsEmpty() ? throw new InvalidOperationException("Buffer is empty") : backing.First();
 
+    public object ReadFirstOrThrow()
+    {
+        var item = FirstOrThrow();
+        backing.Remove(item);
+
+        return item;
+    }
+
     public T FirstTypedOrThrow<T>()
     {
         var first = FirstOrThrow();
         return first is not T typed ? throw new InvalidOperationException($"Expected first to be {typeof(T).Name} but was {first.GetType().Name}") : typed;
     }
+
+    public void Add(object item) => backing.Add(item);
 
     public void AddAll(List<object> all)
     {
@@ -37,11 +47,11 @@ public class Buffer
         return ret;
     }
 
-    public List<object> ReadN(int amount)
+    public List<object> ReadN(long amount)
     {
         if (backing.Count < amount) throw new InvalidOperationException($"Tried to get {amount} of items from buffer but buffer only has {backing.Count}");
         var ret = new List<object>();
-        for (int i = 0; i < amount; i++)
+        for (long i = 0; i < amount; i++)
         {
             var item = backing.Last();
             backing.Remove(item);

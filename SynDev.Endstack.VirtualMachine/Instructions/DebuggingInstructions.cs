@@ -2,6 +2,7 @@
 // See the LICENCE file in the repository root for full licence text.
 
 using SynDev.Endstack.AST;
+using SynDev.Endstack.Lexer;
 using Synesthesia.Utils.Extensions;
 
 namespace SynDev.Endstack.VirtualMachine.Instructions;
@@ -15,17 +16,9 @@ public sealed class DebuggingInstructions
         public void Execute(InstructionCall call, FunctionContext context)
         {
             var stack = context.Stack.ToArray().ToListString();
-            var inBuffer = context.InBuffer.All().ToListString();
-            var outBuffer = context.InBuffer.All().ToListString();
-            var argsBuffer = context.InBuffer.All().ToListString();
-            var frame = context.Frame?.ToListString() ?? "null";
-            Console.WriteLine(" ");
-            Console.WriteLine($"stack: {stack}");
-            Console.WriteLine($"in: {inBuffer}");
-            Console.WriteLine($"out: {outBuffer}");
-            Console.WriteLine($"args: {argsBuffer}");
-            Console.WriteLine($"frame: {frame}");
-            Console.WriteLine(" ");
+            var variables = context.Variables.ToListString();
+
+            Log.Debugging(stack, variables, context.Function.Instructions.IndexOf(call), context.Function.Name);
         }
     }
 }

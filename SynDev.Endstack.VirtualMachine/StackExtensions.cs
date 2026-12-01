@@ -24,4 +24,11 @@ public static class StackExtensions
         var value = stack.Pop();
         return value is not T typed ? throw new InvalidOperationException($"Expected item on stack to be {typeof(T)} but was {value.GetType().Name}") : typed;
     }
+
+    public static object PopTypeChecked(this Stack<object> stack, Type type)
+    {
+        var value = stack.Pop();
+        return type != value.GetType() && type != typeof(object) ? throw new InvalidOperationException($"Expected item on stack to be {type.Name} but was {value.GetType().Name}") : value;
+    }
+
 }

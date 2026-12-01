@@ -19,8 +19,28 @@ public class Runtime
 
     public readonly List<string> AlreadyImported = [];
 
+    public static Runtime FromFile(string filePath)
+    {
+        var file = File.ReadAllText(filePath);
+        var profiler = Timings.RentAndPush();
+
+        var tokens = Lexer.Lexer.From(file, filePath);
+        Log.ServiceTime($"Lexer", profiler.Stop());
+
+        profiler.Reset();
+        profiler.Start();
+        var abstractSyntaxTree = AstBuilder.From(tokens);
+        Log.ServiceTime("AST Builder", profiler.Stop());
+
+        profiler.PopAndReturn();
+        var runtime = new Runtime(abstractSyntaxTree);
+        return runtime;
+    }
+
     public Runtime(AbstractSyntaxTree program)
     {
+        var profiler = Timings.RentAndPush();
+
         Program = program;
         var type = typeof(IInstruction);
 
@@ -35,10 +55,16 @@ public class Runtime
             var instance = (IInstruction)Activator.CreateInstance(instructionClass)!;
             INSTRUCTION_SET[instance.Name] = instance;
         }
+
+
+        // typeof(Runtime).Assembly.
+
+        Log.ServiceTime($"Import instructions", profiler.PopAndReturn());
     }
 
     public void Run()
     {
+        var profiler = Timings.RentAndPush();
         foreach (var def in Program.Functions) NamedProgram[def.Name] = def;
 
         if (Program.Imports.IsNotEmpty()) importFromFile(this, Program.Imports);
@@ -51,13 +77,14 @@ public class Runtime
         }
 
         RunFunction(main);
+        Log.ServiceTime("Runtime", profiler.PopAndReturn());
     }
 
     private static void importFromFile(Runtime runtime, List<string> imports)
     {
         foreach (var import in imports)
         {
-            if(runtime.AlreadyImported.Contains(import)) continue;
+            if (runtime.AlreadyImported.Contains(import)) continue;
 
             if (!File.Exists(import))
             {
@@ -136,6 +163,8 @@ public class Runtime
                 else
                     Log.RuntimeError(e.Message, context.Function.Name, instructions.IndexOf(call) + 1, null);
 
+                Console.WriteLine(e.ToString());
+
                 Environment.Exit(e.HResult);
             }
         }
@@ -152,8 +181,18 @@ public class Runtime
 
         if (calleeContext != null)
         {
-            context.InBuffer.Clear();
-            context.InBuffer.AddAll(calleeContext.ArgsBuffer.All());
+            var items = calleeContext.Stack.PopN(func.Arguments.Length).Reversed().ToList();
+
+            foreach (var (i, arg) in func.Arguments.Index())
+            {
+                var popped = items[i];
+                if (popped.GetType() != arg.Type && arg != TypeDef.ANY)
+                {
+                    throw new RuntimeException($"Function {func.Name} expected argument #{i} to be of type {arg.Type.Name} but was {popped.GetType().Name}");
+                }
+
+                context.Stack.Push(popped);
+            }
         }
 
         RunInstructionBlock([.. func.Instructions], context);

@@ -1,0 +1,266 @@
+﻿// Copyright (c) 2026 SynesthesiaDev <synesthesiadev@proton.me>. Licensed under the MIT Licence.
+// See the LICENCE file in the repository root for full licence text.
+
+import "std.ends"
+
+// Returns NEW array with the new size and items of supplied array
+// If resizing down, "overflow" items will be dropped
+[Arr::Resize(Array, Int) -> Array]
+Store _newSize
+Store _arr
+
+Load _arr
+ArrLen
+Store _oldSize
+
+Load _newSize
+ArrNew
+Store _newArr
+
+Load _newSize
+Load _oldSize
+MoreThan
+#If
+    // New array is bigger, we can just dump all items from the old one into it
+    Load _newArr
+    Load _arr
+    Call *Arr::AddAll
+#Else
+    // New array is smaller than original array. Iterate over the old array and add its items into the new one one by one
+    Load _oldSize
+    #For
+        Load _arr
+        Load _newArr
+        Call *Arr::CopyToUnchecked 
+    #EndFor
+#EndIf
+
+Load _newArr
+Return
+
+// Copies the first array into the second array
+// Throws if second array is smaller than the first
+[Arr::CopyTo(Array, Array) -> Void]
+Store _second
+Store _first
+
+Load _second
+ArrLen
+Load _first
+ArrLen
+LessThan
+#If
+    Error "The size of second array needs to be same or bigger as the first"
+#EndIf
+
+Load _first
+Load _second
+Call *Arr::CopyToUnchecked 
+
+Return
+
+// Copies the first array into the second array
+// Does not check array sizes, only whatever fits gets copied unlike normal `Arr::CopyTo`
+[Arr::CopyToUnchecked(Array, Array) -> Void]
+Store _second
+Store _first
+
+Load _first
+ArrLen
+#For
+    Store _i
+    
+    Load _first
+    Load _i
+    ArrIsSet
+    #If
+        
+        Load _second
+        Load _i
+        
+        Load _first
+        Load _i
+        ArrGet
+               
+        ArrSet
+    #EndIf    
+#EndFor
+Return
+
+
+// Finds the first free slot/index in the array
+// Returns -1 if there are not free slots
+[Arr::FirstFreeSlot(Array) -> Int]
+Store _arr
+
+Push -1
+Store _firstFreeSlot
+
+Load _arr
+ArrLen
+#For
+    Store _i
+    
+    Load _firstFreeSlot
+    Push -1
+    Eq
+    #If
+        Load _arr
+        Load _i
+        ArrIsSet
+        Not
+        #If
+            Load _i
+            Store _firstFreeSlot
+        #EndIf
+    #EndIf
+#EndFor
+
+Load _firstFreeSlot
+Return
+
+// Pushes item into the first free slot of the array
+// Throws if the array is full
+[Arr::Push(Array, Any) -> Void]
+Store _item
+Store _arr
+
+Load _arr
+Call *Arr::FirstFreeSlot
+Store _firstFreeSlot
+
+Load _firstFreeSlot
+Push -1
+Eq
+#If
+    Error "No empty slot in array"
+#EndIf
+
+Load _arr
+Load _firstFreeSlot
+Load _item
+ArrSet
+
+Return
+
+// Adds all items from the second array into the first array
+// Throws if destination array is too small or if the destination array doesnt have enough free space to add all of array two
+[Arr::AddAll(Array, Array) -> Array]
+Store _items 
+Store _base
+
+Load _items
+ArrLen
+Load _base
+ArrLen
+MoreThan
+#If
+    Error "Destination array is too small"
+#EndIf
+
+Load _base
+Call *Arr::FirstFreeSlot
+Store _firstFreeSlot
+
+Load _firstFreeSlot
+Push -1
+Eq
+#If
+    Error "Destination array is full"
+#EndIf
+
+Push 0
+Store _freeSlots
+
+Load _firstFreeSlot
+Store _occupiedSlots
+
+Load _base
+ArrLen
+Load _occupiedSlots
+Sub
+Store _freeSlots
+
+Load _items
+ArrLen
+Load _freeSlots
+MoreThan
+#If
+    Error "Destination array does not have enough free space to add all items from other array"
+#EndIf
+
+Load _items
+ArrLen
+#For
+    Store _i // items array index
+    
+    Load _i
+    Load _firstFreeSlot
+    Add
+    Store _di //base array index
+    
+    Load _items
+    Load _i
+    ArrGet
+    Store _item
+    
+    Load _base
+    Load _di
+    Load _item
+    ArrSet
+#EndFor
+
+Load _base
+Return
+
+// Prints the contents of the array into the standard output
+[Arr::Print(Array) -> Void]
+Store _arr
+
+Push "["
+IoPrint
+
+Load _arr
+ArrLen
+#For
+    Store _i
+    
+    Load _arr
+    Load _i
+    ArrIsSet
+    
+    #If
+        Load _arr
+        Load _i
+        ArrGet
+        ToStr
+        IoPrint        
+    #Else
+        Push "null"
+        IoPrint
+    #EndIf
+    Push " "
+    IoPrint
+#EndFor
+
+Push "]\n"
+IoPrint
+Return
+
+// Fills the array with supplied item
+[Arr::Fill(Array, Any) -> Void]
+Store _item
+Store _arr
+
+Load _arr
+ArrLen
+
+#For
+    Store _i
+    
+    Load _arr
+    Load _i
+    Load _item
+    ArrSet
+#EndFor
+Return
