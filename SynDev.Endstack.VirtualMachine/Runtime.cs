@@ -3,6 +3,7 @@
 
 using SynDev.Endstack.AST;
 using SynDev.Endstack.Lexer;
+using SynDev.Endstack.VirtualMachine.Extensions;
 using SynDev.Endstack.VirtualMachine.Instructions;
 using Synesthesia.Utils.Extensions;
 using Synesthesia.Utils.Profiler;
@@ -18,6 +19,8 @@ public class Runtime
     public readonly Dictionary<string, FuncDefinition> NamedProgram = [];
 
     public readonly List<string> AlreadyImported = [];
+
+    private readonly Dictionary<string, string> builtInImports = [];
 
     public static Runtime FromFile(string filePath)
     {
@@ -56,9 +59,6 @@ public class Runtime
             INSTRUCTION_SET[instance.Name] = instance;
         }
 
-
-        // typeof(Runtime).Assembly.
-
         Log.ServiceTime($"Import instructions", profiler.PopAndReturn());
     }
 
@@ -67,7 +67,16 @@ public class Runtime
         var profiler = Timings.RentAndPush();
         foreach (var def in Program.Functions) NamedProgram[def.Name] = def;
 
-        if (Program.Imports.IsNotEmpty()) importFromFile(this, Program.Imports);
+        var bundledResources = typeof(Runtime).Assembly.GetBundledResources("SynDev.Endstack.VirtualMachine.Bundled");
+        foreach (var (name, stream) in bundledResources)
+        {
+            if (name.EndsWith(".ends"))
+            {
+                builtInImports[name] = stream.ReadString();
+            }
+        }
+
+        if (Program.Imports.IsNotEmpty()) importRecursive(Program.Imports);
 
         var main = NamedProgram.GetOrNull("Main");
         if (main == null)
@@ -80,28 +89,45 @@ public class Runtime
         Log.ServiceTime("Runtime", profiler.PopAndReturn());
     }
 
-    private static void importFromFile(Runtime runtime, List<string> imports)
+    private void import(string name)
     {
-        foreach (var import in imports)
+        if(AlreadyImported.Contains(name)) return;
+        if (builtInImports.TryGetValue(name, out var assemblyResource))
         {
-            if (runtime.AlreadyImported.Contains(import)) continue;
-
-            if (!File.Exists(import))
+            parseImported(name, assemblyResource);
+        }
+        else
+        {
+            if (!File.Exists(name))
             {
-                Log.GeneralException($"File {import} does not exist and cannot be imported!");
+                Log.GeneralException($"File {name} does not exist and cannot be imported!");
                 return;
             }
 
-            var file = File.ReadAllText(import);
-            var time = Timings.RentAndPush();
-
-            var tokens = Lexer.Lexer.From(file, import);
-            var ast = AstBuilder.From(tokens);
-            foreach (var imported in ast.Functions) runtime.NamedProgram[imported.Name] = imported;
-            Log.ServiceTime($"Import {import}", time.PopAndReturn());
-
-            if (ast.Imports.IsNotEmpty()) importFromFile(runtime, ast.Imports);
+            var contents = File.ReadAllText(name);
+            parseImported(name, contents);
         }
+    }
+
+    private void importRecursive(List<string> imports)
+    {
+        foreach (var file in imports) import(file);
+    }
+
+    private void parseImported(string name, string contents)
+    {
+        if (AlreadyImported.Contains(name)) return;
+
+        var time = Timings.RentAndPush();
+        var tokens = Lexer.Lexer.From(contents, name);
+        var ast = AstBuilder.From(tokens);
+
+        foreach (var imported in ast.Functions) NamedProgram[imported.Name] = imported;
+        AlreadyImported.Add(name);
+
+        Log.ServiceTime($"Import {name}", time.PopAndReturn());
+
+        if (ast.Imports.IsNotEmpty()) importRecursive(ast.Imports);
     }
 
     public static void RunInstructionBlock(List<IInstructionCall> instructions, FunctionContext context)
