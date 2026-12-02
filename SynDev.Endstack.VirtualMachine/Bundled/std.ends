@@ -1,6 +1,58 @@
 // Copyright (c) 2026 SynesthesiaDev <synesthesiadev@proton.me>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
+[Std::SplitAtChar(String, Char) -> Array]
+Store _split
+Store _source
+
+Load _source
+StrLen
+Store _size
+
+Push ""
+Store _buffer
+
+Push 2
+ArrNew
+Store _arr
+
+Load _size
+#For
+    Store _i
+    
+    Load _source
+    Load _i
+    StrCharAt
+    Store _ch
+    
+    Load _ch
+    Load _split
+    Eq
+    #If
+        Load _arr
+        Load _buffer
+        Call *Arr::DynamicPush
+        Store _arr
+        
+        Push ""
+        Store _buffer
+    #Else
+        Load _buffer
+        Load _ch
+        StrJoin
+        Store _buffer
+    #EndIf
+#EndFor
+
+Load _arr
+Load _buffer
+Call *Arr::DynamicPush
+Store _arr
+
+Load _arr   
+Return
+
+
 [Std::ReadLn -> String]
 Push False
 Store _break

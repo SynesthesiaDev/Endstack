@@ -28,6 +28,7 @@ public record TypeDef(string Name, Type Type, Func<string, object> TypeFactory)
     public static readonly TypeDef FUNC_REFERENCE = new TypeDef("FuncReference", typeof(void), s => s);
     public static readonly TypeDef VARIABLE = new TypeDef("Variable", typeof(void), s => s);
     public static readonly TypeDef ARRAY = new TypeDef("Array", typeof(object[]), s => s);
+    public static readonly TypeDef STREAM = new TypeDef("Stream", typeof(EndstackStream), s => s);
 
     public static readonly TokenType[] ALLOWED_PARAMS =
     [
@@ -47,6 +48,7 @@ public record TypeDef(string Name, Type Type, Func<string, object> TypeFactory)
         TokenType.True,
         TokenType.False,
         TokenType.Array,
+        TokenType.Stream,
     ];
 
     public static readonly Dictionary<TokenType, TypeDef> TYPE_DEFS = new Dictionary<TokenType, TypeDef>()
@@ -67,6 +69,7 @@ public record TypeDef(string Name, Type Type, Func<string, object> TypeFactory)
         { TokenType.False, FALSE },
         { TokenType.Any, ANY },
         { TokenType.Array, ARRAY },
+        { TokenType.Stream, STREAM },
     };
 
     public static readonly Dictionary<string, TypeDef> NAME_DEFS = new Dictionary<string, TypeDef>()
@@ -85,6 +88,7 @@ public record TypeDef(string Name, Type Type, Func<string, object> TypeFactory)
         { "FuncReference", FUNC_REFERENCE },
         { "Variable", VARIABLE },
         { "Array", ARRAY },
+        { "Stream", STREAM },
     };
 
     public override string ToString() => $"TypeDef(Name={Name})";

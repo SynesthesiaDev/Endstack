@@ -15,6 +15,7 @@ public enum TokenType
     Void,   // null
     Any,   // object
     Array,   // Array
+    Stream,
 
     Import, //for later, so you can split files
     FuncReference,

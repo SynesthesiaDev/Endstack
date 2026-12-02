@@ -120,6 +120,45 @@ Load _firstFreeSlot
 Return
 
 // Pushes item into the first free slot of the array
+// If array is full, it gets resized
+// Note that resizing allocates NEW ARRAY. 
+// You should replace your old reference with the returned one
+[Arr::DynamicPush(Array, Any) -> Array]
+Store _item
+Store _arr
+
+Load _arr
+Call *Arr::FirstFreeSlot
+Store _firstFreeSlot
+
+Load _firstFreeSlot
+Push -1
+Eq
+#If
+    Load _arr
+    ArrLen
+    Push 1
+    Add
+    Store _newSize
+    
+    Load _arr
+    Load _newSize
+    Call *Arr::Resize
+    
+    Store _newArr
+#Else
+    Load _arr
+    Store _newArr
+#EndIf
+
+Load _newArr
+Load _item
+Call *Arr::Push
+
+Load _newArr
+Return
+
+// Pushes item into the first free slot of the array
 // Throws if the array is full
 [Arr::Push(Array, Any) -> Void]
 Store _item

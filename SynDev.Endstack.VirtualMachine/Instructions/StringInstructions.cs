@@ -3,6 +3,7 @@
 
 using System.Text;
 using SynDev.Endstack.AST;
+using Synesthesia.Utils.Extensions;
 
 namespace SynDev.Endstack.VirtualMachine.Instructions;
 
@@ -34,7 +35,7 @@ public sealed class StringInstructions
         public void Execute(InstructionCall call, FunctionContext context)
         {
             var item = context.Stack.PopTypedOrThrow<string>();
-            context.Stack.Push(item.Length);
+            context.Stack.Push((long)item.Length);
         }
     }
 
@@ -44,9 +45,9 @@ public sealed class StringInstructions
 
         public void Execute(InstructionCall call, FunctionContext context)
         {
+            var index = context.Stack.PopTypedOrThrow<long>();
             var item = context.Stack.PopTypedOrThrow<string>();
-            var index = call.GetParamTypedOrThrow<int>();
-            context.Stack.Push(item[index]);
+            context.Stack.Push(item[(int)index]);
         }
     }
 
@@ -57,7 +58,16 @@ public sealed class StringInstructions
         public void Execute(InstructionCall call, FunctionContext context)
         {
             var item = context.Stack.Pop();
-            context.Stack.Push(item.ToString()!);
+            string text;
+            if (item is ICollection<object> c)
+            {
+                text = c.ToListString();
+            }
+            else
+            {
+                text = item.ToString()!;
+            }
+            context.Stack.Push(text);
         }
     }
 
@@ -68,7 +78,19 @@ public sealed class StringInstructions
         public void Execute(InstructionCall call, FunctionContext context)
         {
             var character = context.Stack.PopTypedOrThrow<char>();
-            context.Stack.Push((int)character);
+            context.Stack.Push((long)character);
         }
     }
+
+    public class IntToChar : IInstruction
+    {
+        public string Name { get; } = "IntToChar";
+
+        public void Execute(InstructionCall call, FunctionContext context)
+        {
+            var character = context.Stack.PopTypedOrThrow<long>();
+            context.Stack.Push((char)character);
+        }
+    }
+
 }

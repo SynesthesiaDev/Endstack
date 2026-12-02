@@ -36,4 +36,5 @@ public static class StreamExtensions
 
         public string ReadString() => Encoding.UTF8.GetString(stream.ToByteArray());
     }
+
 }

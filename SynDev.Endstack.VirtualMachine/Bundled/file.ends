@@ -1,0 +1,56 @@
+// Copyright (c) 2026 SynesthesiaDev <synesthesiadev@proton.me>. Licensed under the MIT Licence.
+// See the LICENCE file in the repository root for full licence text.
+
+[File::ReadLines(Stream) -> Array]
+Store _stream
+
+Load _stream
+Call *File::ReadString
+Push '\n'
+Call *Std::SplitAtChar
+Return
+
+[File::ReadString(Stream) -> String]
+Store _stream
+
+Push False
+Store _break
+
+Push ""
+Store _result
+
+#While
+    Load _break
+    Not
+#Do
+    Load _stream
+    StreamRead
+    Store _byte
+        
+    Load _byte
+    Push -1
+    Eq
+    #If
+        Push True
+        Store _break
+    #Else
+        Load _byte
+        IntToChar
+        Store _ch
+        
+        Load _ch
+        Push '\r'
+        Eq
+        Not
+        #If
+            Load _result
+            Load _ch
+            StrJoin
+            Store _result
+        #EndIf
+    #EndIf
+
+#EndWhile
+
+Load _result
+Return
