@@ -13,3 +13,4 @@ SynDev.Endstack.Lexer/obj
 /bin
 SynDev.Endstack.VirtualMachine/bin/Debug/net10.0
 SynDev.Endstack.VirtualMachine/obj
+SynDev.Endstack.Analyzer/bin/Debug/net10.0

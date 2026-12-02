@@ -4,16 +4,40 @@
 import "std.ends"
 import "array.ends"
 import "file.ends"
+import "map.ends"
 
 [Main -> Int]
 
-Push "test.txt"
-FileOpen
-Clone
-Store _stream
+Call *Map::New
+Store _map
 
-Call *File::ReadLines
-Call *Arr::Print
+Load _map
+Push "maya"
+Push 21
+Call *Map::Push
+
+Load _map
+Push "stelley"
+Push 23
+Call *Map::Push
+
+Load _map
+Push "maya"
+Call *Map::Get
+Call *Std::PrintLn
+
+Load _map
+Push "stelley"
+Call *Map::Get
+Call *Std::PrintLn
+
+//Push "test.txt"
+//FileOpen
+//Clone
+//Store _stream
+//
+//Call *File::ReadLines
+//Call *Arr::Print
 
 Push 0
 Return

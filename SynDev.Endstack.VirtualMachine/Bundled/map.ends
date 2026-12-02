@@ -1,0 +1,233 @@
+// Since our arrays are mixed-type we are using them here
+// as a kind of struct to hold our keys and values arrays
+
+// Index 0 is Keys
+// Index 1 is Values
+
+import "array.ends"
+
+[Map::New -> Array]
+Push 2
+ArrNew
+Store _map
+
+Push 0
+ArrNew
+Store _keys
+
+Push 0
+ArrNew
+Store _values
+
+Load _map
+Push 0
+Load _keys
+ArrSet
+
+Load _map
+Push 1
+Load _values
+ArrSet
+
+Load _map
+Return
+
+[Map::GetKeys(Array) -> Array]
+Push 0
+ArrGet
+Return
+
+[Map::GetValues(Array) -> Array]
+Push 1
+ArrGet
+Return
+
+[_Map::SetValues(Array, Array) -> Void]
+Store _values
+Store _map
+
+Load _map
+Push 1
+Load _values
+ArrSet
+
+Return
+
+[_Map::SetKeys(Array, Array) -> Void]
+Store _keys
+Store _map
+
+Load _map
+Push 0
+Load _keys
+ArrSet
+
+Return
+
+[Map::Get(Array, Any) -> Any]
+Store _key
+Store _map
+
+Load _map
+Load _key
+Call *Map::IndexOf
+Store _index
+
+Load _index
+Push -1
+Eq
+#If
+    Error "Item was not found in the map"
+#EndIf
+
+Load _map
+Load _index
+Call *Map::GetValue
+
+
+Return
+
+[Map::GetKey(Array, Int) -> Any]
+Store _index
+Store _map
+
+Load _map
+Push 1
+ArrGet
+Store _keys
+
+Load _keys
+Load _index
+ArrIsSet
+Not
+#If
+    Error "Key at this index is not set"
+#EndIf
+
+Load _keys
+Load _index
+ArrGet
+Return
+
+[Map::GetValue(Array, Int) -> Any]
+Store _index
+Store _map
+
+Load _map
+Push 1
+ArrGet
+Store _values
+
+Load _values
+Load _index
+ArrIsSet
+Not
+#If
+    Error "Value at this index is not set"
+#EndIf
+
+Load _values
+Load _index
+ArrGet
+Return
+
+[Map::IndexOf(Array, Any) -> Int]
+Store _item
+Store _map
+
+Load _map
+Push 0
+ArrGet
+Store _keys
+
+Push -1
+Store _index
+
+Load _keys
+ArrLen
+#For
+    Store _i
+    
+    Load _keys
+    Load _i
+    ArrIsSet
+    #If
+        Load _keys
+        Load _i
+        ArrGet
+        Load _item
+        Eq
+        #If
+            Load _i
+            Store _index
+        #EndIf                
+    #EndIf        
+#EndFor
+
+Load _index
+Return
+
+[Map::Push(Array, Any, Any) -> Void]
+Store _item
+Store _key
+Store _map
+
+Load _map
+Call *Map::GetKeys
+Store _keys
+
+Load _map
+Call *Map::GetValues
+Store _values
+
+Load _map
+Load _key
+Call *Map::IndexOf
+Store _index
+
+Load _index
+Push -1
+Eq
+Not
+#If
+    // We have existing item, replace it
+    Load _values
+    Load _index
+    Load _item
+    ArrSet
+    
+    Load _map
+    Load _values
+    Call *_Map::SetValues
+
+#Else
+    // We need to add new item
+    Load _keys
+    Load _key
+    Call *Arr::DynamicPush
+    Store _keys
+    
+    Load _values
+    Load _item
+    Call *Arr::DynamicPush
+    Store _values
+    
+    Push "Keys: "
+    IoPrint
+    Load _keys
+    Call *Arr::Print
+    
+    Push "Values: "
+    IoPrint
+    Load _values
+    Call *Arr::Print
+    
+    Load _map
+    Load _keys
+    Call *_Map::SetKeys
+    
+    Load _map
+    Load _values
+    Call *_Map::SetValues
+#EndIf
+Return
