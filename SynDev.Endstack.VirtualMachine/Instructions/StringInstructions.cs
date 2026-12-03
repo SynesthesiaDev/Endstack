@@ -93,4 +93,15 @@ public sealed class StringInstructions
         }
     }
 
+    public class ParseInt : IInstruction
+    {
+        public string Name { get; } = "ParseInt";
+
+        public void Execute(InstructionCall call, FunctionContext context)
+        {
+            var num = context.Stack.PopTypedOrThrow<string>();
+            context.Stack.Push(long.Parse(num));
+        }
+    }
+
 }

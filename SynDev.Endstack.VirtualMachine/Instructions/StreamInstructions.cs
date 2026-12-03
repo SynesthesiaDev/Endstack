@@ -42,8 +42,8 @@ public sealed class StreamInstructions
 
         public void Execute(InstructionCall call, FunctionContext context)
         {
-            var stream = context.Stack.PopTypedOrThrow<Stream>();
-            stream.Close();
+            var stream = context.Stack.PopTypedOrThrow<EndstackStream>();
+            stream.Dispose();
         }
     }
 

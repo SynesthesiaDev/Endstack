@@ -146,8 +146,7 @@ public class Lexer(string source, string file)
         var tokenType = TokenType.Identifier;
 
 
-        var precede = source[start - 1];
-        var precededByBracket = start > 0 && precede is '[' or '*';
+        var precededByBracket = start > 0 && (source[start - 1] is '[' or '*');
         var isPrivFunctionCall = text.StartsWith("*_");
 
         if (text.StartsWith('*'))

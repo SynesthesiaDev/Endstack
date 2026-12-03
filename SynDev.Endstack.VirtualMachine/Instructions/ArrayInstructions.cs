@@ -8,7 +8,7 @@ namespace SynDev.Endstack.VirtualMachine.Instructions;
 
 public sealed class ArrayInstructions
 {
-    public class ArrayNew: IInstruction
+    public class ArrayNew : IInstruction
     {
         public string Name { get; } = "ArrNew";
 
@@ -20,7 +20,7 @@ public sealed class ArrayInstructions
         }
     }
 
-    public class ArraySet: IInstruction
+    public class ArraySet : IInstruction
     {
         public string Name { get; } = "ArrSet";
 
@@ -33,7 +33,7 @@ public sealed class ArrayInstructions
         }
     }
 
-    public class ArrayGet: IInstruction
+    public class ArrayGet : IInstruction
     {
         public string Name { get; } = "ArrGet";
 
@@ -51,7 +51,7 @@ public sealed class ArrayInstructions
         }
     }
 
-    public class ArrayIsSet: IInstruction
+    public class ArrayIsSet : IInstruction
     {
         public string Name { get; } = "ArrIsSet";
 
@@ -67,7 +67,7 @@ public sealed class ArrayInstructions
     }
 
 
-    public class ArrayLength: IInstruction
+    public class ArrayLength : IInstruction
     {
         public string Name { get; } = "ArrLen";
 
@@ -75,6 +75,40 @@ public sealed class ArrayInstructions
         {
             var array = context.Stack.PopTypedOrThrow<object[]>();
             context.Stack.Push((long)array.Length);
+        }
+    }
+
+    public class TempArraySortBy : IInstruction
+    {
+        public string Name { get; } = "TEMP_ArrSortBy";
+
+        public void Execute(InstructionCall call, FunctionContext context)
+        {
+            Log.Warning("ArrSortBy method is temporary replacement for STD function and will be removed in the future");
+            var descending = context.Stack.PopTypedOrThrow<bool>();
+            var values = context.Stack.PopTypedOrThrow<object[]>();
+            var keys = context.Stack.PopTypedOrThrow<object[]>();
+
+            var count = Array.IndexOf(values, null);
+            if (count < 0) count = values.Length;
+
+            if (keys.Length < count)
+                throw new RuntimeException("Keys array is shorter than the set part of the values array");
+
+            try
+            {
+                Array.Sort(values, keys, 0, count);
+            }
+            catch (InvalidOperationException)
+            {
+                throw new RuntimeException("Cannot sort values of different types");
+            }
+
+            if (descending)
+            {
+                Array.Reverse(values, 0, count);
+                Array.Reverse(keys, 0, count);
+            }
         }
     }
 }

@@ -57,6 +57,14 @@ public static class Log
         Console.WriteLine();
     }
 
+    public static void Warning(string message)
+    {
+        Console.OutputEncoding = Encoding.UTF8;
+
+        AnsiConsole.MarkupLine($"[yellow bold]Warning:[/] [yellow]{message}[/]");
+    }
+
+
     public static void ServiceTime(string name, long time)
     {
         Console.OutputEncoding = Encoding.UTF8;

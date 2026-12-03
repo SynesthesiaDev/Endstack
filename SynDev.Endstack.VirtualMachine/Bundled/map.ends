@@ -32,6 +32,59 @@ ArrSet
 Load _map
 Return
 
+[Map::Print(Array) -> Void]
+Store _map
+
+Load _map
+Call *Map::GetKeys
+Store _keys
+
+Load _map
+Call *Map::GetValues
+Store _values
+
+Load _keys
+ArrLen
+#For
+    Store _i
+    
+    Load _keys
+    Load _i
+    ArrIsSet
+    #If
+        Load _map
+        Load _i
+        Call *Map::GetKey
+        IoPrint
+        
+        Push " - "
+        IoPrint
+        
+        Load _map
+        Load _i
+        Call *Map::GetValue
+        IoPrint
+        
+        Push "\n"
+        IoPrint
+    #EndIf  
+#EndFor
+
+Return
+
+[Map::ContainsKey(Array, Any) -> Bool]
+Store _item
+Store _map
+
+Load _map
+Load _item
+Call *Map::IndexOf
+Push -1
+Eq
+Not
+
+Return
+
 [Map::GetKeys(Array) -> Array]
 Push 0
 ArrGet
@@ -92,7 +145,7 @@ Store _index
 Store _map
 
 Load _map
-Push 1
+Push 0
 ArrGet
 Store _keys
 
@@ -212,16 +265,6 @@ Not
     Call *Arr::DynamicPush
     Store _values
     
-    Push "Keys: "
-    IoPrint
-    Load _keys
-    Call *Arr::Print
-    
-    Push "Values: "
-    IoPrint
-    Load _values
-    Call *Arr::Print
-    
     Load _map
     Load _keys
     Call *_Map::SetKeys
@@ -230,4 +273,32 @@ Not
     Load _values
     Call *_Map::SetValues
 #EndIf
+Return
+
+[Map::SortByValueDesc(Array) -> Void]
+Store _map
+
+Load _map
+Call *Map::GetKeys
+
+Load _map
+Call *Map::GetValues
+
+Push True
+
+TEMP_ArrSortBy
+Return
+
+[Map::SortByValueAsc(Array) -> Void]
+Store _map
+
+Load _map
+Call *Map::GetKeys
+
+Load _map
+Call *Map::GetValues
+
+Push False
+
+TEMP_ArrSortBy
 Return
