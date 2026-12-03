@@ -28,11 +28,9 @@ MoreThan
 #Else
     // New array is smaller than original array. Iterate over the old array and add its items into the new one one by one
     Load _oldSize
-    #For
-        Load _arr
-        Load _newArr
-        Call *Arr::CopyToUnchecked 
-    #EndFor
+    Load _arr
+    Load _newArr
+    Call *Arr::CopyToUnchecked 
 #EndIf
 
 Load _newArr
@@ -65,28 +63,164 @@ Return
 Store _second
 Store _first
 
+Load _second
+ArrLen
+Store _secondLen
+
 Load _first
 ArrLen
 #For
     Store _i
-    
-    Load _first
+
     Load _i
-    ArrIsSet
+    Load _secondLen
+    LessThan
     #If
-        
-        Load _second
-        Load _i
-        
         Load _first
         Load _i
-        ArrGet
-               
-        ArrSet
-    #EndIf    
+        ArrIsSet
+        #If
+            Load _second
+            Load _i
+            Load _first
+            Load _i
+            ArrGet
+            ArrSet
+        #EndIf
+    #EndIf
 #EndFor
 Return
 
+[Arr::Prepend(Array, Any) -> Array]
+Store _item
+Store _arr
+
+Load _arr
+ArrLen
+Push 1
+Add
+Store _newSize
+
+Load _arr
+Load _newSize
+Call *Arr::Resize
+Store _arr
+
+// now wee need to shift elements to the right, backwards
+Load _newSize
+Push 1
+Sub // we are moving only ArrLen - 1 items so we are not moving out of bounds
+#For
+    Store _i
+
+    Load _newSize
+    Push 1
+    Sub
+    Load _i
+    Sub
+    Store _ri
+
+    Load _arr
+    Load _ri
+    Push 1
+    Sub
+    ArrIsSet
+    #If
+        Load _arr
+        Load _ri
+        Load _arr
+        Load _ri
+        Push 1
+        Sub
+        ArrGet
+        ArrSet
+    #EndIf
+#EndFor
+
+// slot 0 is now empty and we can plop new thingy in there
+Load _arr
+Push 0
+Load _item
+ArrSet
+
+Load _arr
+Return
+
+[Arr::Reverse(Array) -> Void]
+Store _arr
+
+Load _arr
+ArrLen
+ArrNew
+Store _temp
+
+Load _arr
+Load _temp
+Call *Arr::CopyTo
+
+Load _temp
+ArrLen
+#For
+    Store _i
+
+    Load _temp
+    ArrLen
+    Push 1
+    Sub
+    Load _i
+    Sub
+    Store _ri
+
+    Load _temp
+    Load _ri
+    ArrIsSet
+    #If
+        Load _temp
+        Load _ri
+        ArrGet
+        Store _val
+        
+        Load _arr
+        Load _i
+        Load _val
+        ArrSet
+    #EndIf    
+#EndFor
+
+Return
+
+// Finds the index of provided item
+// Returns -1 if item is not in the array
+[Arr::IndexOf(Array, Any) -> Int]
+Store _item
+Store _arr
+
+Push -1
+Store _result
+
+Load _arr
+ArrLen
+#For
+    Store _i
+    
+    Load _arr
+    Load _i
+    ArrIsSet
+    #If
+        Load _arr
+        Load _i
+        ArrGet
+        Load _item
+        Eq
+        #If            
+            Load _i
+            Store _result
+        #EndIf
+    #EndIf
+#EndFor
+
+Load _result
+Return
 
 // Finds the first free slot/index in the array
 // Returns -1 if there are not free slots
@@ -302,4 +436,14 @@ ArrLen
     Load _item
     ArrSet
 #EndFor
+Return
+
+[Arr::SortDesc(Array) -> Void]
+Push True
+TEMP_ArrSort
+Return
+
+[Arr::SortAsc(Array) -> Void]
+Push False
+TEMP_ArrSort
 Return
