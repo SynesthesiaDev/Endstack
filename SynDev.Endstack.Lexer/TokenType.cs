@@ -20,6 +20,7 @@ public enum TokenType
     Import, //for later, so you can split files
     FuncReference,
     Variable,
+    GlobalVariable,
     Identifier,
 
     If,

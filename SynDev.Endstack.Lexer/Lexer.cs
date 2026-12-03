@@ -9,7 +9,7 @@ public class Lexer(string source, string file)
     private int line = 1;
     private int col = 1;
 
-    private static readonly List<char> allowed_identifier_chars = ['*', '#', ':', '_'];
+    private static readonly List<char> allowed_identifier_chars = ['*', '#', ':', '_', '$'];
 
     private bool atEnd => position >= source.Length;
     public char Current => position < source.Length ? source[position] : '\0';
@@ -157,7 +157,10 @@ public class Lexer(string source, string file)
 
         if (text.StartsWith('_') && !precededByBracket && !isPrivFunctionCall)
         {
-            text = text.RemovePrefix("_");
+            tokenType = TokenType.Variable;
+        }
+        if (text.StartsWith('$') && !precededByBracket && !isPrivFunctionCall)
+        {
             tokenType = TokenType.Variable;
         }
 

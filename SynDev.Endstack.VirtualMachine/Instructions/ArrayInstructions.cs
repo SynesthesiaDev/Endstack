@@ -111,4 +111,33 @@ public sealed class ArrayInstructions
             }
         }
     }
+
+    public class TempArraySort : IInstruction
+    {
+        public string Name { get; } = "TEMP_ArrSort";
+
+        public void Execute(InstructionCall call, FunctionContext context)
+        {
+            Log.Warning("ArrSortBy method is temporary replacement for STD function and will be removed in the future");
+            var descending = context.Stack.PopTypedOrThrow<bool>();
+            var values = context.Stack.PopTypedOrThrow<object[]>();
+
+            var count = Array.IndexOf(values, null);
+            if (count < 0) count = values.Length;
+
+            try
+            {
+                Array.Sort(values, 0, count);
+            }
+            catch (InvalidOperationException)
+            {
+                throw new RuntimeException("Cannot sort values of different types");
+            }
+
+            if (descending)
+            {
+                Array.Reverse(values, 0, count);
+            }
+        }
+    }
 }

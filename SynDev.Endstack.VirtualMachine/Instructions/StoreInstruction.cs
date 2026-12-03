@@ -12,12 +12,10 @@ public class StoreInstruction : IInstruction
     public void Execute(InstructionCall call, FunctionContext context)
     {
         var item = context.Stack.Pop();
-        // var index = call.GetParamTypedOrThrow<long>();
-        // call.GetParamOrThrow().ParamType
         var param = call.GetParamOrThrow();
         if (param.ParamType != TypeDef.VARIABLE)
             throw new InvalidOperationException($"Expected call parameter to be variable name but it was {param.Param.GetType().Name}");
 
-        context.Variables[(string)param.Param] = item;
+        context.StoreVariable((string)param.Param, item);
     }
 }

@@ -8,36 +8,49 @@ import "map.ends"
 
 [Main -> Int]
 
-Call *Map::New
-Store _map
+Call *PrepareLookup
+Store _arr
 
-Load _map
-Push "maya"
-Push 21
-Call *Map::Push
+Load _arr
+Call *Arr::Print
 
-Load _map
-Push "stelley"
-Push 23
-Call *Map::Push
+Load _arr
+Call *Arr::Reverse
 
-Load _map
-Push "maya"
-Call *Map::Get
-Call *Std::PrintLn
-
-Load _map
-Push "stelley"
-Call *Map::Get
-Call *Std::PrintLn
-
-//Push "test.txt"
-//FileOpen
-//Clone
-//Store _stream
-//
-//Call *File::ReadLines
-//Call *Arr::Print
+Load _arr
+Call *Arr::Print
 
 Push 0
+Return
+
+[PrepareLookup -> Array]
+Push 6
+ArrNew
+Store _lookup
+
+Load _lookup
+Push 'r'
+Call *Arr::Push
+
+Load _lookup
+Push 'o'
+Call *Arr::Push
+
+Load _lookup
+Push 'y'
+Call *Arr::Push
+
+Load _lookup
+Push 'g'
+Call *Arr::Push
+
+Load _lookup
+Push 'b'
+Call *Arr::Push
+
+Load _lookup
+Push 'v'
+Call *Arr::Push
+
+Load _lookup
 Return

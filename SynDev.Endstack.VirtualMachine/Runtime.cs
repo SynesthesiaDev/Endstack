@@ -22,6 +22,8 @@ public class Runtime
 
     private readonly Dictionary<string, string> builtInImports = [];
 
+    public readonly Dictionary<string, object> GlobalVariables = [];
+
     public static Runtime FromFile(string filePath)
     {
         var file = File.ReadAllText(filePath);

@@ -15,7 +15,7 @@ public class LoadInstruction : IInstruction
         if (param.ParamType != TypeDef.VARIABLE)
             throw new InvalidOperationException($"Expected call parameter to be variable name but it was {param.Param.GetType().Name}");
 
-        var item = context.Variables[(string)param.Param];
+        var item = context.LoadVariable((string)param.Param);
 
         context.Stack.Push(item);
     }
