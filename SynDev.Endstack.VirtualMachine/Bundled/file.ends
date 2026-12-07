@@ -49,7 +49,6 @@ Store _result
             Store _result
         #EndIf
     #EndIf
-
 #EndWhile
 
 Load _result

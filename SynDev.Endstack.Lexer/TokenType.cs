@@ -31,6 +31,8 @@ public enum TokenType
     EndWhile,
     For,
     EndFor,
+    Each,
+    EndEach,
 
     LeftBracket,
     RightBracket,

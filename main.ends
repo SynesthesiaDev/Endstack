@@ -8,49 +8,25 @@ import "map.ends"
 
 [Main -> Int]
 
-Call *PrepareLookup
+Push 10
+ArrNew
 Store _arr
 
-Load _arr
-Call *Arr::Print
+Push 10
+#For _i
+    Load _arr
+    Load _i
+    Call *Arr::Push
+#EndFor
 
 Load _arr
-Call *Arr::Reverse
+#Each _o
+    Load _o
+    Call *Std::PrintLn
+#EndEach
 
 Load _arr
 Call *Arr::Print
 
 Push 0
-Return
-
-[PrepareLookup -> Array]
-Push 6
-ArrNew
-Store _lookup
-
-Load _lookup
-Push 'r'
-Call *Arr::Push
-
-Load _lookup
-Push 'o'
-Call *Arr::Push
-
-Load _lookup
-Push 'y'
-Call *Arr::Push
-
-Load _lookup
-Push 'g'
-Call *Arr::Push
-
-Load _lookup
-Push 'b'
-Call *Arr::Push
-
-Load _lookup
-Push 'v'
-Call *Arr::Push
-
-Load _lookup
 Return

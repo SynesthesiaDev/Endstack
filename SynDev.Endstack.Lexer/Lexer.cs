@@ -174,6 +174,8 @@ public class Lexer(string source, string file)
             "#EndWhile" => TokenType.EndWhile,
             "#For" => TokenType.For,
             "#EndFor" => TokenType.EndFor,
+            "#Each" => TokenType.Each,
+            "#EndEach" => TokenType.EndEach,
             "Return" => TokenType.Return,
             "import" => TokenType.Import,
             "True" => TokenType.True,

@@ -152,6 +152,35 @@ public sealed class Arithmetic
         }
     }
 
+    public class Increment : IInstruction
+    {
+        public string Name { get; } = "Inc";
+
+        public void Execute(InstructionCall call, FunctionContext context)
+        {
+            var item = context.Stack.Pop();
+            if (IsFloat(item))
+                context.Stack.Push(ToDouble(item) + 1.0);
+            else
+                context.Stack.Push(ToLong(item) + 1);
+        }
+    }
+
+    public class Decrement : IInstruction
+    {
+        public string Name { get; } = "Dec";
+
+        public void Execute(InstructionCall call, FunctionContext context)
+        {
+            var item = context.Stack.Pop();
+            if (IsFloat(item))
+                context.Stack.Push(ToDouble(item) - 1.0);
+            else
+                context.Stack.Push(ToLong(item) - 1);
+        }
+    }
+
+
     public static bool IsFloat(object o) => o is float or double;
 
     public static long ToLong(object o) =>

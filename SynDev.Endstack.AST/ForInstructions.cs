@@ -3,7 +3,7 @@
 
 namespace SynDev.Endstack.AST;
 
-public record ForInstructions(List<IInstructionCall> Instructions) : IInstructionCall
+public record ForInstructions(List<IInstructionCall> Instructions, string? Variable) : IInstructionCall
 {
 
 }

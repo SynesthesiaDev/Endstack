@@ -176,12 +176,33 @@ public class Runtime
                         var upper = context.Stack.PopTypedOrThrow<long>();
                         for (long i = 0; i < upper; i++)
                         {
-                            context.Stack.Push(i);
+                            if (forInst.Variable != null)
+                                context.StoreVariable(forInst.Variable, i);
+                            else
+                                context.Stack.Push(i);
+
                             RunInstructionBlock(forInst.Instructions, context);
                         }
 
                         break;
                     }
+
+                    case EachInstructions eachInst:
+                    {
+                        var array = context.Stack.PopTypedOrThrow<object[]>();
+
+                        foreach (var o in array)
+                        {
+                            if (eachInst.Variable != null)
+                                context.StoreVariable(eachInst.Variable, o);
+                            else
+                                context.Stack.Push(o);
+
+                            RunInstructionBlock(eachInst.Instructions, context);
+                        }
+                        break;
+                    }
+
                 }
             }
             catch (Exception e)

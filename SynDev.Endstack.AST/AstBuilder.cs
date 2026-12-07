@@ -129,9 +129,35 @@ public class AstBuilder(List<Token> tokens)
 
             if (Current.Type == TokenType.For)
             {
+                var nextToken = Peek();
+                string? variableName = null;
+
+                if (nextToken.Type == TokenType.Variable)
+                {
+                    variableName = nextToken.Value;
+                    Advance();
+                }
+
                 var forInstructions = ReadInstructions(c => c.Type is TokenType.EndFor);
 
-                list.Add(new ForInstructions(forInstructions));
+                list.Add(new ForInstructions(forInstructions, variableName));
+                continue;
+            }
+
+            if (Current.Type == TokenType.Each)
+            {
+                var nextToken = Peek();
+                string? variableName = null;
+
+                if (nextToken.Type == TokenType.Variable)
+                {
+                    variableName = nextToken.Value;
+                    Advance();
+                }
+
+                var forInstructions = ReadInstructions(c => c.Type is TokenType.EndEach);
+
+                list.Add(new EachInstructions(forInstructions, variableName));
                 continue;
             }
 
