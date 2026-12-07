@@ -230,18 +230,45 @@ public class Runtime
 
         if (calleeContext != null)
         {
-            var items = calleeContext.Stack.PopN(func.Arguments.Length).Reversed().ToList();
+            var passedItems = new object[func.Arguments.Length];
 
-            foreach (var (i, arg) in func.Arguments.Index())
+            // last declared param is on top of the stack, so pop from the end
+            for (var i = func.Arguments.Length - 1; i >= 0; i--)
             {
-                var popped = items[i];
-                if (popped.GetType() != arg.Type && arg != TypeDef.ANY)
-                {
-                    throw new RuntimeException($"Function {func.Name} expected argument #{i} to be of type {arg.Type.Name} but was {popped.GetType().Name}");
-                }
+                var arg = func.Arguments[i];
 
-                context.Stack.Push(popped);
+                if (arg.VarArg)
+                {
+                    var available = Math.Max(0, calleeContext.Stack.Count - i);
+                    var items = new List<object>();
+
+                    if (arg.Type == TypeDef.ANY)
+                    {
+                        while (items.Count < available)
+                            items.Add(calleeContext.Stack.Pop());
+                    }
+                    else
+                    {
+                        while (items.Count < available
+                               && calleeContext.Stack.TryPeek(out var top)
+                               && top != null
+                               && top.GetType() == arg.Type.Type)
+                            items.Add(calleeContext.Stack.Pop());
+                    }
+
+                    items.Reverse();
+                    passedItems[i] = items.ToArray();
+                }
+                else
+                {
+                    passedItems[i] = arg.Type == TypeDef.ANY
+                        ? calleeContext.Stack.Pop()
+                        : calleeContext.Stack.PopTypeChecked(arg.Type.Type);
+                }
             }
+
+            foreach (var item in passedItems)
+                context.Stack.Push(item);
         }
 
         RunInstructionBlock([.. func.Instructions], context);

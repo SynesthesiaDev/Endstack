@@ -5,7 +5,7 @@ using Synesthesia.Utils.Extensions;
 
 namespace SynDev.Endstack.AST;
 
-public record FuncDefinition(string Name, TypeDef ReturnType, TypeDef[] Arguments, IInstructionCall[] Instructions) : INode
+public record FuncDefinition(string Name, ParamDef ReturnType, ParamDef[] Arguments, IInstructionCall[] Instructions) : INode
 {
     public override string ToString() => $"FuncDefinition(Name={Name}, ReturnType={ReturnType}, Arguments={Arguments.ToListString()}, Instructions={Instructions.ToListString()})";
 }

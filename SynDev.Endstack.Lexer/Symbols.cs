@@ -15,6 +15,7 @@ public static class Symbols
             '"' => lexer.ReadString(),
             '\'' => lexer.ReadChar(),
             '-' => lexer.MatchIfNext('>', TokenType.Arrow, TokenType.Unknown),
+            '.' => lexer.MatchIfNext('.', TokenType.VarArgs, TokenType.Unknown),
             '=' when lexer.Peek() == '>' => throw new CompilerException($"Unknown token '=>'", startLine, startColumn, file, "Did you mean to use '->'?"),
             '+' => throw new CompilerException($"Unknown token '+'", startLine, startColumn, file, "Addition is done by calling 'Add' instruction with two numbers in stack"),
             '|' => throw new CompilerException($"Unknown token '|'", startLine, startColumn, file, "*metal pipe sfx*"),

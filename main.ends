@@ -8,25 +8,12 @@ import "map.ends"
 
 [Main -> Int]
 
+Push "My coords are: {}, {} and {}"
 Push 10
-ArrNew
-Store _arr
+Push 3
+Push -67
 
-Push 10
-#For _i
-    Load _arr
-    Load _i
-    Call *Arr::Push
-#EndFor
-
-Load _arr
-#Each _o
-    Load _o
-    Call *Std::PrintLn
-#EndEach
-
-Load _arr
-Call *Arr::Print
+Call *Std::Printf
 
 Push 0
 Return

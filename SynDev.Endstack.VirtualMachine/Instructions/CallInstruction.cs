@@ -30,11 +30,25 @@ public class CallInstruction : IInstruction
             throw new RuntimeException($"Function {func.Name} expected {func.Arguments.Length} arguments but stack has only {context.Stack.Count} {p}");
         }
 
-        //TODO multiple return types
         var ranContext = context.Runtime.RunFunction(func, context);
-        if (ranContext.Function.ReturnType != TypeDef.VOID)
+        var returnType = ranContext.Function.ReturnType;
+        if (returnType.Type != TypeDef.VOID)
         {
-            context.Stack.Push(ranContext.Stack.PopTypeChecked(ranContext.Function.ReturnType.Type));
+            object returned;
+            if (returnType.VarArg)
+            {
+                var returnedVarArgs = returnType.Type == TypeDef.ANY
+                    ? ranContext.Stack.PopN(ranContext.Stack.Count).ToList()
+                    : ranContext.Stack.PopWhileType(returnType.Type.Type);
+
+                returned = returnedVarArgs.Reversed().ToArray();
+            }
+            else
+            {
+                returned = ranContext.Stack.PopTypeChecked(returnType.Type.Type);
+            }
+
+            context.Stack.Push(returned);
         }
     }
 }

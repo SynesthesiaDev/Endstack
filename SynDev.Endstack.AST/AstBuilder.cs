@@ -1,6 +1,7 @@
 ﻿// Copyright (c) 2026 SynesthesiaDev <synesthesiadev@proton.me>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
+using System.Runtime.CompilerServices;
 using SynDev.Endstack.Lexer;
 
 namespace SynDev.Endstack.AST;
@@ -67,7 +68,8 @@ public class AstBuilder(List<Token> tokens)
     {
         Advance();
         var funcName = Current.Value;
-        List<TypeDef> args = [];
+        var isVarArg = false;
+        List<ParamDef> args = [];
 
         // We have params
         if (Peek().Type == TokenType.LeftParen)
@@ -76,12 +78,19 @@ public class AstBuilder(List<Token> tokens)
         // Read return type(s)
         AdvanceAndExpect(TokenType.Arrow);
         Advance();
+
+        if (Current.Type == TokenType.VarArgs)
+        {
+            Advance();
+            isVarArg = true;
+        }
+
         var returnType = TypeDef.NAME_DEFS[Current.Value];
         AdvanceAndExpect(TokenType.RightBracket);
 
         var instructions = ReadInstructions();
 
-        return new FuncDefinition(funcName, returnType, [.. args], [.. instructions]);
+        return new FuncDefinition(funcName, new ParamDef(returnType, isVarArg), [.. args], [.. instructions]);
     }
 
     public List<IInstructionCall> ReadInstructions(Func<Token, bool>? customEval = null)
@@ -181,11 +190,10 @@ public class AstBuilder(List<Token> tokens)
             // Arg
             var peek = Peek();
 
-            if (TypeDef.ALLOWED_PARAMS.Contains(peek.Type))
+            if (Literals.TABLE.TryGetValue(peek.Type, out var lit))
             {
                 Advance();
-                var typeDef = TypeDef.TYPE_DEFS[Current.Type];
-                param = new InstructionParam(typeDef, typeDef.TypeFactory.Invoke(Current.Value));
+                param = new InstructionParam(lit.Type, lit.Parse.Invoke(Current.Value));
             }
 
             var call = new InstructionCall(name, param);
@@ -195,10 +203,11 @@ public class AstBuilder(List<Token> tokens)
         return list;
     }
 
-    public List<TypeDef> ReadArgs()
+    public List<ParamDef> ReadArgs()
     {
         AdvanceAndExpect(TokenType.LeftParen);
-        List<TypeDef> argTypes = [];
+        List<ParamDef> argTypes = [];
+        var isVarArg = false;
         while (true)
         {
             Advance();
@@ -206,10 +215,19 @@ public class AstBuilder(List<Token> tokens)
             {
                 break;
             }
+
+            if (isVarArg) throw new CompilerException("Cannot have more args after VarArg argument", Current.Line, Current.Col, Current.File, "Move VarArg argument to the last position");
+
             if(Current.Type is TokenType.Comma) continue;
 
+            if (Current.Type is TokenType.VarArgs)
+            {
+                Advance();
+                isVarArg = true;
+            }
+
             ExpectCurrent(TokenType.Identifier);
-            argTypes.Add(TypeDef.NAME_DEFS[Current.Value]);
+            argTypes.Add(new ParamDef(TypeDef.NAME_DEFS[Current.Value], isVarArg));
         }
 
         return argTypes;
@@ -218,12 +236,7 @@ public class AstBuilder(List<Token> tokens)
     public Token AdvanceAndExpect(TokenType type)
     {
         Advance();
-
-        if (Current.Type != type)
-
-            throw new CompilerException($"Expected {type} but got {Current.Type}", Current.Line, Current.Col, Current.File);
-
-        return Current;
+        return Current.Type == type ? Current : throw new CompilerException($"Expected {type} but got {Current.Type}", Current.Line, Current.Col, Current.File);
     }
 
     public Token ExpectCurrent(TokenType type)
@@ -236,10 +249,9 @@ public class AstBuilder(List<Token> tokens)
             ? Tokens[position + offset]
             : Token.EOF;
 
-    protected Token Advance()
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    protected void Advance()
     {
-        Token c = Current;
         position++;
-        return c;
     }
 }

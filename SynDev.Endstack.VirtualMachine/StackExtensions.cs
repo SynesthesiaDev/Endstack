@@ -19,6 +19,14 @@ public static class StackExtensions
         return list;
     }
 
+    public static List<object> PopWhileType(this Stack<object> stack, Type type)
+    {
+        var items = new List<object>();
+        while (stack.TryPeek(out var top) && top != null && top.GetType() == type)
+            items.Add(stack.Pop());
+        return items;
+    }
+
     public static T PopTypedOrThrow<T>(this Stack<object> stack)
     {
         var value = stack.Pop();

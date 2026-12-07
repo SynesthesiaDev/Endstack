@@ -16,11 +16,11 @@ public enum TokenType
     Any,   // object
     Array,   // Array
     Stream,
+    VarArgs,
 
     Import, //for later, so you can split files
     FuncReference,
     Variable,
-    GlobalVariable,
     Identifier,
 
     If,

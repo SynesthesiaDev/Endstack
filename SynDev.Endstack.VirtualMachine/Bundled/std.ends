@@ -1,6 +1,140 @@
 // Copyright (c) 2026 SynesthesiaDev <synesthesiadev@proton.me>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
+import "array.ends"
+
+// Takes in base string and then all other arguments on callee's stack. 
+// Replaces all {} in base string with arguments in sequential order 
+// WARNING: THIS WILL EAT YOUR STACK!!!
+// kinda proud of this it worked on the first try -syn
+[Std::Printf(String, ..Any) -> Void]
+Store _args
+Store _base
+
+Push ""
+Store _builder
+
+Push 0
+Store _argIndex
+
+Push False
+Store _skipNext
+
+Load _base
+StrLen
+#For _i
+    Load _skipNext
+    Not
+    #If
+        Load _base
+        Load _i
+        StrCharAt
+        Store _ch
+        
+        Push False
+        Store _replace
+        
+        // are we outside bounds?
+        Load _base
+        StrLen
+        Load _i
+        Eq
+        Not
+        #If
+            // get next char
+            Load _base
+            Load _i
+            Push 1
+            Add
+            StrCharAt
+            Store _peek
+            
+            Load _ch
+            Push '{'
+            Eq
+            Store _l
+            
+            Load _peek
+            Push '}'
+            Eq
+            Store _r
+            
+            Load _l
+            Load _r
+            And
+            Store _replace
+        #EndIf
+        
+        Load _replace
+        #If
+            Push True
+            Store _skipNext
+            
+            Load _args
+            Load _argIndex
+            ArrIsSet
+            Not
+            #If
+                Error "Not enough varargs to replace placeholders in formatted string"
+            #EndIf
+            
+            Load _args
+            Load _argIndex
+            ArrGet
+            ToStr
+            Store _item
+            
+            Load _argIndex
+            Inc
+            Store _argIndex
+            
+            Load _builder
+            Load _item
+            StrJoin
+            Store _builder
+        #Else
+            Load _builder
+            Load _ch
+            ToStr
+            StrJoin
+            Store _builder
+        #EndIf
+    #Else
+        Push False
+        Store _skipNext
+    #EndIf
+#EndFor
+
+Load _builder
+Call *Std::PrintLn
+
+Return
+
+// Takes in string and returns array of chars
+[Std::StringToArray(String) -> Array]
+Store _string
+
+Load _string
+StrLen
+ArrNew
+Store _arr
+
+Load _string
+StrLen
+#For _i
+    Load _string
+    Load _i
+    StrCharAt
+    Store _ch
+    
+    Load _arr
+    Load _ch
+    Call *Arr::Push
+#EndFor
+
+Load _arr
+Return
+
 [Std::SplitAtChar(String, Char) -> Array]
 Store _split
 Store _source
@@ -52,7 +186,7 @@ Store _arr
 Load _arr   
 Return
 
-
+// Reads a line from StdIn (blocking)
 [Std::ReadLn -> String]
 Push False
 Store _break
@@ -113,6 +247,7 @@ Store _result
 Load _result
 Return
 
+// Prints a line with supplied argument into the StdOut
 [Std::PrintLn(Any) -> Void]
 ToStr
 Push "\n"
@@ -120,11 +255,13 @@ StrJoin
 IoPrint
 Return
 
+// Prints an empty line into the StdOut
 [Std::EmptyLn -> Void]
 Push "\n"
 IoPrint
 Return
 
+// Returns true if arg1 % arg2 is 0
 [Std::IsMod(Int, Int) -> Bool]
 Store _in
 Store _test
